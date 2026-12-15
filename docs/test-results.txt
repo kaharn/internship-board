@@ -1,0 +1,615 @@
+
+=== 0. Versions and start ===
+
+$ node -v; npm -v; git --version
+v24.13.0
+11.6.2
+git version 2.39.5 (Apple Git-154)
+
+
+$ cat "$S/server.out"
+
+> internship-board@1.0.0 start
+> node server.js
+
+Server running at http://localhost:3457
+[2026-12-15T05:08:34.057Z] GET / 200 7ms
+
+
+
+=== 1. Static files ===
+
+$ curl -s -i http://localhost:3457/ | head -12
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+$ curl -s -i http://localhost:3457/style.css | head -10
+HTTP/1.1 200 OK
+Content-Type: text/css; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+* {
+  box-sizing: border-box;
+}
+
+
+$ curl -s -i http://localhost:3457/app.js | head -10
+HTTP/1.1 200 OK
+Content-Type: text/javascript; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+const list = document.querySelector('#list');
+const listStatus = document.querySelector('#list-status');
+const filter = document.querySelector('#filter');
+
+
+
+=== 2. List, filter, one record ===
+
+$ curl -s -i http://localhost:3457/api/internships | head -c 700
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+[{"id":"d98e9830-4074-4883-a2c6-6bae37b8770d","title":"Backend Developer Intern","company":"Steppe Byte Labs","city":"Almaty","field":"backend","salary":180000,"remote":false,"deadline":"2027-02-15","skills":["Node.js","REST API","Git"]},{"id":"05dee5ad-c907-49b6-820b-f698eb8a0701","title":"Frontend Developer Intern","company":"Tulpar Pixel","city":"Astana","field":"frontend","salary":160000,"remote":true,"deadline":"2027-03-01","skills":["HTML","CSS","JavaScript"]},{"id":"94964530-256e-4f36-ad16-6bb2a64cbd43","title
+
+$ curl -s http://localhost:3457/api/internships | node -p "JSON.parse(require('fs').readFileSync(0)).length"
+10
+
+
+$ curl -s -i 'http://localhost:3457/api/internships?field=backend'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+[{"id":"d98e9830-4074-4883-a2c6-6bae37b8770d","title":"Backend Developer Intern","company":"Steppe Byte Labs","city":"Almaty","field":"backend","salary":180000,"remote":false,"deadline":"2027-02-15","skills":["Node.js","REST API","Git"]},{"id":"f0ea7b9d-7a76-45a9-8d82-fc66e4d9c32f","title":"Java Backend Intern","company":"Qyran Soft","city":"Astana","field":"backend","salary":190000,"remote":true,"deadline":"2027-04-25","skills":["Java","SQL","Git"]}]
+
+$ curl -s -i 'http://localhost:3457/api/internships?field=BACKEND' | tail -1 | head -c 200
+[{"id":"d98e9830-4074-4883-a2c6-6bae37b8770d","title":"Backend Developer Intern","company":"Steppe Byte Labs","city":"Almaty","field":"backend","salary":180000,"remote":false,"deadline":"2027-02-15","
+
+$ curl -s -i 'http://localhost:3457/api/internships?field=cooking'
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+[]
+
+$ curl -s 'http://localhost:3457/api/internships?field=' | node -p "JSON.parse(require('fs').readFileSync(0)).length"
+10
+
+
+$ curl -s -i http://localhost:3457/api/internships/d98e9830-4074-4883-a2c6-6bae37b8770d
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"d98e9830-4074-4883-a2c6-6bae37b8770d","title":"Backend Developer Intern","company":"Steppe Byte Labs","city":"Almaty","field":"backend","salary":180000,"remote":false,"deadline":"2027-02-15","skills":["Node.js","REST API","Git"]}
+
+$ curl -s -i http://localhost:3457/api/internships/42
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Internship with id 42 not found"}
+
+
+=== 3. POST: success ===
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"39f55119-7b07-45e4-b87c-7560de72554b","title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"id":"my-id","hacker":true,"title":"Client Id Test","company":"Test Company","city":"Astana","field":"qa","salary":0,"remote":false,"deadline":"2027-05-20","skills":["QA"]}'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"603e8212-e529-44a0-9b2d-3a45f21a5e83","title":"Client Id Test","company":"Test Company","city":"Astana","field":"qa","salary":0,"remote":false,"deadline":"2027-05-20","skills":["QA"]}
+
+
+=== 4. POST: errors ===
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{broken'
+2026-12-15 10:08:34.304 curl[2556:44867] CFPropertyListCreateFromXMLData(): Old-style plist parser: missing semicolon or value in dictionary on line 1. Parsing will be abandoned. Break on _CFPropertyListMissingSemicolonOrValue to debug.
+2026-12-15 10:08:34.304 curl[2556:44867] CFPropertyListCreateFromXMLData(): Old-style plist parser: missing semicolon or value in dictionary on line 1. Parsing will be abandoned. Break on _CFPropertyListMissingSemicolonOrValue to debug.
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Request body is not valid JSON"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d 'null'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Request body must be a JSON object"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '[1,2]'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Request body must be a JSON object"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '5'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Request body must be a JSON object"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"title must be a non-empty string"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":"5000","remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"salary must be an integer, 0 or greater"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":-1,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"salary must be an integer, 0 or greater"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":"true","deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"remote must be true or false"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"cooking","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"field must be one of: backend, frontend, mobile, data, design, qa, devops"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-02-30","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"deadline must be a real date in the format YYYY-MM-DD"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2026-01-01","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"deadline must not be in the past"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2028-01-01","skills":["Node.js","Git"]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"deadline must be in 2027"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":[]}'
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"skills must be a non-empty array of non-empty strings"}
+
+$ head -c 1100000 /dev/zero | tr '\0' 'a' | curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' --data-binary @-
+HTTP/1.1 100 Continue
+
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Request body is larger than 1 MB"}
+
+
+=== 5. Wrong method, unknown paths, bad URL ===
+
+$ curl -s -i -X DELETE http://localhost:3457/api/internships
+HTTP/1.1 405 Method Not Allowed
+Content-Type: application/json; charset=utf-8
+Allow: GET, POST
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Method Not Allowed"}
+
+$ curl -s -i -X PUT http://localhost:3457/api/internships/d98e9830-4074-4883-a2c6-6bae37b8770d
+HTTP/1.1 405 Method Not Allowed
+Content-Type: application/json; charset=utf-8
+Allow: GET
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Method Not Allowed"}
+
+$ curl -s -i http://localhost:3457/api/unknown
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Not found"}
+
+$ curl -s -i http://localhost:3457/unknown
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html><html lang="en"><head><title>Not Found</title></head><body><h1>Not Found</h1><p><a href="/">Back to the board</a></p></body></html>
+
+$ curl -s -i --path-as-is http://localhost:3457/../package.json
+HTTP/1.1 404 Not Found
+Content-Type: text/html; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+<!DOCTYPE html><html lang="en"><head><title>Not Found</title></head><body><h1>Not Found</h1><p><a href="/">Back to the board</a></p></body></html>
+
+$ curl -s -i --request-target '//[' http://localhost:3457/
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Invalid URL"}
+
+
+=== 6. Missing data file ===
+
+$ rm data/internships.json
+
+
+$ curl -s -i http://localhost:3457/api/internships
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+[]
+
+$ cat data/internships.json
+[]
+
+
+$ rm data/internships.json
+
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"id":"2e065ef1-be73-4dd3-8011-d2b9d8c8ad65","title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}
+
+$ cat data/internships.json
+[
+  {
+    "id": "2e065ef1-be73-4dd3-8011-d2b9d8c8ad65",
+    "title": "Node Intern",
+    "company": "Test Company",
+    "city": "Almaty",
+    "field": "backend",
+    "salary": 100000,
+    "remote": true,
+    "deadline": "2027-05-20",
+    "skills": [
+      "Node.js",
+      "Git"
+    ]
+  }
+]
+
+
+
+=== 7. Broken data file: 500, file is not overwritten ===
+
+$ printf '{broken' > data/internships.json
+
+
+$ curl -s -i http://localhost:3457/api/internships
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Internal Server Error"}
+
+$ curl -s -i -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Node Intern","company":"Test Company","city":"Almaty","field":"backend","salary":100000,"remote":true,"deadline":"2027-05-20","skills":["Node.js","Git"]}'
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Internal Server Error"}
+
+$ cat data/internships.json
+{broken
+
+$ printf '{"a":1}' > data/internships.json
+
+
+$ curl -s -i http://localhost:3457/api/internships
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+Date: Tue, 15 Dec 2026 05:08:34 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"error":"Internal Server Error"}
+
+$ cat data/internships.json
+{"a":1}
+
+
+=== 8. Ten parallel POSTs (the queue still works after the errors above) ===
+
+$ printf '[]' > data/internships.json
+
+
+$ seq 10 | xargs -P 10 -I N curl -s -o /dev/null -w '%{http_code}\n' -X POST http://localhost:3457/api/internships -H 'Content-Type: application/json' -d '{"title":"Parallel N","company":"Test Company","city":"Almaty","field":"data","salary":1,"remote":true,"deadline":"2027-05-20","skills":["SQL"]}'
+201
+201
+201
+201
+201
+201
+201
+201
+201
+201
+
+
+$ node -e "const l=require('./data/internships.json'); console.log('saved:', l.length, 'unique ids:', new Set(l.map(r=>r.id)).size, 'titles:', l.map(r=>r.title.split(' ')[1]).sort((a,b)=>a-b).join(','))"
+saved: 10 unique ids: 10 titles: 1,2,3,4,5,6,7,8,9,10
+
+
+
+=== 9. Logging failure does not stop the server ===
+
+$ chmod 000 logs/requests.log
+
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3457/api/internships
+200
+
+
+$ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3457/api/internships
+200
+
+
+$ grep -m1 'Could not write' "$S/server.out"
+Could not write the log: EACCES: permission denied, open '/Users/kaharnasyrhan/Desktop/untitled/logs/requests.log'
+
+
+$ chmod 644 logs/requests.log
+
+
+
+=== 10. Request log and server errors ===
+
+$ cat logs/requests.log
+[2026-12-15T05:08:34.057Z] GET / 200 7ms
+[2026-12-15T05:08:34.171Z] GET / 200 1ms
+[2026-12-15T05:08:34.177Z] GET /style.css 200 1ms
+[2026-12-15T05:08:34.182Z] GET /app.js 200 0ms
+[2026-12-15T05:08:34.187Z] GET /api/internships 200 0ms
+[2026-12-15T05:08:34.193Z] GET /api/internships 200 1ms
+[2026-12-15T05:08:34.214Z] GET /api/internships?field=backend 200 0ms
+[2026-12-15T05:08:34.219Z] GET /api/internships?field=BACKEND 200 0ms
+[2026-12-15T05:08:34.225Z] GET /api/internships?field=cooking 200 1ms
+[2026-12-15T05:08:34.230Z] GET /api/internships?field= 200 0ms
+[2026-12-15T05:08:34.272Z] GET /api/internships/d98e9830-4074-4883-a2c6-6bae37b8770d 200 1ms
+[2026-12-15T05:08:34.277Z] GET /api/internships/42 404 0ms
+[2026-12-15T05:08:34.294Z] POST /api/internships 201 12ms
+[2026-12-15T05:08:34.300Z] POST /api/internships 201 1ms
+[2026-12-15T05:08:34.305Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.311Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.316Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.321Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.327Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.332Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.338Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.343Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.349Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.355Z] POST /api/internships 400 1ms
+[2026-12-15T05:08:34.361Z] POST /api/internships 400 1ms
+[2026-12-15T05:08:34.366Z] POST /api/internships 400 0ms
+[2026-12-15T05:08:34.372Z] POST /api/internships 400 1ms
+[2026-12-15T05:08:34.417Z] POST /api/internships 400 1ms
+[2026-12-15T05:08:34.423Z] DELETE /api/internships 405 0ms
+[2026-12-15T05:08:34.428Z] PUT /api/internships/d98e9830-4074-4883-a2c6-6bae37b8770d 405 0ms
+[2026-12-15T05:08:34.433Z] GET /api/unknown 404 0ms
+[2026-12-15T05:08:34.438Z] GET /unknown 404 0ms
+[2026-12-15T05:08:34.443Z] GET /../package.json 404 0ms
+[2026-12-15T05:08:34.448Z] GET //[ 400 0ms
+[2026-12-15T05:08:34.461Z] GET /api/internships 200 1ms
+[2026-12-15T05:08:34.475Z] POST /api/internships 201 1ms
+[2026-12-15T05:08:34.482Z] GET /api/internships 500 1ms
+[2026-12-15T05:08:34.487Z] POST /api/internships 500 0ms
+[2026-12-15T05:08:34.494Z] GET /api/internships 500 0ms
+[2026-12-15T05:08:34.508Z] POST /api/internships 201 2ms
+[2026-12-15T05:08:34.509Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.510Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.511Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.511Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.512Z] POST /api/internships 201 4ms
+[2026-12-15T05:08:34.513Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.513Z] POST /api/internships 201 3ms
+[2026-12-15T05:08:34.514Z] POST /api/internships 201 1ms
+[2026-12-15T05:08:34.514Z] POST /api/internships 201 1ms
+
+
+$ grep -E '^(SyntaxError|Error):' "$S/server.out"
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+SyntaxError: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+Error: internships.json must contain an array
+
+
+
+=== 11. Web page in headless Chrome (server started with "npm run dev", default port 3000) ===
+
+$ node "$S/browser.mjs"   # temporary test script, not part of the project; it restores the data file
+1. on load: {"cards":10,"status":"Found: 10","message":""}
+2. filter backend: {"cards":2,"status":"Found: 2","message":""}
+3. empty form: {"cards":2,"status":"Found: 2","message":"title must be a non-empty string"}
+4. empty salary: {"cards":2,"status":"Found: 2","message":"salary must be an integer, 0 or greater"}
+5. valid submit: {"cards":11,"status":"Found: 11","message":"Added: <img src=x onerror=\"window.pwned=1\">"}
+6. new card text: "<img src=x onerror=\"window.pwned=1\">\n\nTest Company, Almaty · remote\n\n90,000 KZT per month\n\nField: design\n\nApply before 2027-05-20\n\nSkills: Figma, Sketch"
+7. no reload, no injected element: {"sameDocument":true,"pwned":false,"images":0,"filter":""}
+8. phone width 375: {"pageWidth":375}
+9. uncaught JS errors: []
+10. saved record: {"id":"513bbbb8-6404-46e5-9e8d-d29dfd37e9e8","title":"<img src=x onerror=\"window.pwned=1\">","company":"Test Company","city":"Almaty","field":"design","salary":90000,"remote":true,"deadline":"2027-05-20","skills":["Figma","Sketch"]}
+--- server output (npm run dev, default port) ---
+
+> internship-board@1.0.0 dev
+> node --watch server.js
+
+Server running at http://localhost:3000
+[2026-12-15T05:08:00.682Z] GET / 200 4ms
+[2026-12-15T05:08:00.691Z] GET /style.css 200 1ms
+[2026-12-15T05:08:00.691Z] GET /app.js 200 1ms
+[2026-12-15T05:08:00.697Z] GET /api/internships 200 2ms
+
+=== 12. Every request of docs/postman_collection.json replayed (status must match the request name) ===
+
+$ node "$S/replay.mjs" docs/postman_collection.json   # temporary script; Postman itself was not run
+PASS 200 200 - home page
+PASS 200 200 - style.css
+PASS 200 200 - app.js
+PASS 200 200 - all internships
+PASS 200 200 - filter backend
+PASS 200 200 - filter with no matches
+PASS 200 200 - one record
+PASS 201 201 - create
+PASS 201 201 - client id and unknown keys are ignored
+PASS 400 400 - invalid JSON
+PASS 400 400 - body is an array
+PASS 400 400 - missing title
+PASS 400 400 - salary is a string
+PASS 400 400 - remote is a string
+PASS 400 400 - unknown field
+PASS 400 400 - impossible date
+PASS 400 400 - date in the past
+PASS 400 400 - empty skills
+PASS 404 404 - unknown id
+PASS 404 404 - unknown API path
+PASS 404 404 - unknown page
+PASS 405 405 - DELETE collection
+PASS 405 405 - PUT one record
+failed: 0

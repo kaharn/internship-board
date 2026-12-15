@@ -1,0 +1,401 @@
+{
+  "info": {
+    "name": "Internship Board",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run the folders in order: \"200 - all internships\" saves {{internshipId}}."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "internshipId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Success",
+      "item": [
+        {
+          "name": "200 - home page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "response": []
+        },
+        {
+          "name": "200 - style.css",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/style.css"
+          },
+          "response": []
+        },
+        {
+          "name": "200 - app.js",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/app.js"
+          },
+          "response": []
+        },
+        {
+          "name": "200 - all internships",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"internshipId\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "200 - filter backend",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships?field=backend"
+          },
+          "response": []
+        },
+        {
+          "name": "200 - filter with no matches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships?field=cooking"
+          },
+          "response": []
+        },
+        {
+          "name": "200 - one record",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships/{{internshipId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "201 - create",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "201 - client id and unknown keys are ignored",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"my-id\",\n  \"hacker\": true,\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "400 - invalid JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{broken",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - body is an array",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "[1, 2]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - missing title",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - salary is a string",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": \"5000\",\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - remote is a string",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": \"true\",\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - unknown field",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"cooking\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - impossible date",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-02-30\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - date in the past",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2026-01-01\",\n  \"skills\": [\n    \"Node.js\",\n    \"Git\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "400 - empty skills",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/internships",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node Intern\",\n  \"company\": \"Test Company\",\n  \"city\": \"Almaty\",\n  \"field\": \"backend\",\n  \"salary\": 100000,\n  \"remote\": true,\n  \"deadline\": \"2027-05-20\",\n  \"skills\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "404 - unknown id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships/42"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - unknown API path",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/unknown"
+          },
+          "response": []
+        },
+        {
+          "name": "404 - unknown page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/unknown"
+          },
+          "response": []
+        },
+        {
+          "name": "405 - DELETE collection",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships"
+          },
+          "response": []
+        },
+        {
+          "name": "405 - PUT one record",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/internships/{{internshipId}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
