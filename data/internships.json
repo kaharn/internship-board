@@ -1,0 +1,148 @@
+[
+  {
+    "id": "d98e9830-4074-4883-a2c6-6bae37b8770d",
+    "title": "Backend Developer Intern",
+    "company": "Steppe Byte Labs",
+    "city": "Almaty",
+    "field": "backend",
+    "salary": 180000,
+    "remote": false,
+    "deadline": "2027-02-15",
+    "skills": [
+      "Node.js",
+      "REST API",
+      "Git"
+    ]
+  },
+  {
+    "id": "05dee5ad-c907-49b6-820b-f698eb8a0701",
+    "title": "Frontend Developer Intern",
+    "company": "Tulpar Pixel",
+    "city": "Astana",
+    "field": "frontend",
+    "salary": 160000,
+    "remote": true,
+    "deadline": "2027-03-01",
+    "skills": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ]
+  },
+  {
+    "id": "94964530-256e-4f36-ad16-6bb2a64cbd43",
+    "title": "Android Developer Intern",
+    "company": "Nomad Apps Studio",
+    "city": "Almaty",
+    "field": "mobile",
+    "salary": 170000,
+    "remote": false,
+    "deadline": "2027-03-20",
+    "skills": [
+      "Kotlin",
+      "Android Studio"
+    ]
+  },
+  {
+    "id": "2dd36418-78b8-4f0d-b981-ca0a19f5bddf",
+    "title": "Junior Data Analyst Intern",
+    "company": "Altyn Insight",
+    "city": "Astana",
+    "field": "data",
+    "salary": 150000,
+    "remote": false,
+    "deadline": "2027-04-10",
+    "skills": [
+      "SQL",
+      "Python",
+      "Excel"
+    ]
+  },
+  {
+    "id": "0c6e7421-bccf-4b18-b8bf-6172b3384471",
+    "title": "UI/UX Design Intern",
+    "company": "Aisulu Design House",
+    "city": "Shymkent",
+    "field": "design",
+    "salary": 120000,
+    "remote": true,
+    "deadline": "2027-01-31",
+    "skills": [
+      "Figma",
+      "Prototyping"
+    ]
+  },
+  {
+    "id": "f42aec0f-3ebf-4743-9afa-34d4d9c944d0",
+    "title": "QA Engineer Intern",
+    "company": "BugHunter Qazaqstan",
+    "city": "Karaganda",
+    "field": "qa",
+    "salary": 130000,
+    "remote": true,
+    "deadline": "2027-05-05",
+    "skills": [
+      "Test cases",
+      "Postman"
+    ]
+  },
+  {
+    "id": "386ab8f8-58e1-410b-b2c4-2ba20a6c94e2",
+    "title": "DevOps Intern",
+    "company": "Cloudy Ridge Systems",
+    "city": "Almaty",
+    "field": "devops",
+    "salary": 200000,
+    "remote": false,
+    "deadline": "2027-06-01",
+    "skills": [
+      "Linux",
+      "Docker",
+      "CI/CD"
+    ]
+  },
+  {
+    "id": "f0ea7b9d-7a76-45a9-8d82-fc66e4d9c32f",
+    "title": "Java Backend Intern",
+    "company": "Qyran Soft",
+    "city": "Astana",
+    "field": "backend",
+    "salary": 190000,
+    "remote": true,
+    "deadline": "2027-04-25",
+    "skills": [
+      "Java",
+      "SQL",
+      "Git"
+    ]
+  },
+  {
+    "id": "ee85563d-dd0e-4465-aa5c-04ed5bd61133",
+    "title": "iOS Developer Intern",
+    "company": "Saryarqa Mobile",
+    "city": "Karaganda",
+    "field": "mobile",
+    "salary": 175000,
+    "remote": false,
+    "deadline": "2027-07-15",
+    "skills": [
+      "Swift",
+      "Xcode"
+    ]
+  },
+  {
+    "id": "7064b1d3-771f-477e-88b9-3813dd4e29c4",
+    "title": "React Intern",
+    "company": "Orda Web Works",
+    "city": "Aktobe",
+    "field": "frontend",
+    "salary": 0,
+    "remote": true,
+    "deadline": "2027-08-30",
+    "skills": [
+      "React",
+      "JavaScript",
+      "Git"
+    ]
+  }
+]
