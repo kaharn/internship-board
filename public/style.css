@@ -1,0 +1,129 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: #1c2430;
+  background: #f4f6f9;
+}
+
+header {
+  padding: 1.5rem;
+  color: #fff;
+  background: #1f4e8c;
+}
+
+header h1,
+header p {
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+/* One column on phones; the list and the form stand side by side on wide screens. */
+main {
+  display: grid;
+  gap: 2rem;
+  max-width: 73rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+@media (min-width: 55rem) {
+  main {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cards li,
+form {
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid #d5dbe3;
+  border-radius: 0.5rem;
+  overflow-wrap: anywhere; /* long words must not break the layout */
+}
+
+.cards h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.cards p {
+  margin: 0.25rem 0;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+}
+
+form label {
+  margin-bottom: 0.75rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input:not([type="checkbox"]),
+form select {
+  display: block;
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #7b8794;
+  border-radius: 0.25rem;
+}
+
+.checkbox {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+button {
+  width: 100%;
+  padding: 0.6rem;
+  color: #fff;
+  background: #1f4e8c;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+/* A visible frame shows keyboard users where they are. */
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid #e8930c;
+  outline-offset: 2px;
+}
+
+.error {
+  color: #b00020;
+}
+
+.success {
+  color: #1b6e32;
+}

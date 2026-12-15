@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internship Board</title>
+  <!-- Empty icon: stops the browser from requesting /favicon.ico. -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Internship Board</h1>
+    <p>Internships for students in Kazakhstan</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="list-title">
+      <div class="toolbar">
+        <h2 id="list-title">Open internships</h2>
+        <label>
+          Field
+          <select id="filter">
+            <option value="">All fields</option>
+            <option value="backend">backend</option>
+            <option value="frontend">frontend</option>
+            <option value="mobile">mobile</option>
+            <option value="data">data</option>
+            <option value="design">design</option>
+            <option value="qa">qa</option>
+            <option value="devops">devops</option>
+          </select>
+        </label>
+      </div>
+      <p id="list-status" role="status"></p>
+      <ul id="list" class="cards"></ul>
+    </section>
+
+    <section aria-labelledby="form-title">
+      <h2 id="form-title">Add an internship</h2>
+      <!-- novalidate: the browser does not check the form, so we can show the server's validation. -->
+      <form id="form" novalidate>
+        <label>Title <input name="title"></label>
+        <label>Company <input name="company"></label>
+        <label>City <input name="city"></label>
+        <label>
+          Field
+          <select name="field">
+            <option value="">Choose a field</option>
+            <option value="backend">backend</option>
+            <option value="frontend">frontend</option>
+            <option value="mobile">mobile</option>
+            <option value="data">data</option>
+            <option value="design">design</option>
+            <option value="qa">qa</option>
+            <option value="devops">devops</option>
+          </select>
+        </label>
+        <label>Salary, KZT per month <input name="salary" type="number" min="0" step="1"></label>
+        <label>Deadline <input name="deadline" type="date"></label>
+        <label>Skills, separated by commas <input name="skills" placeholder="Node.js, Git"></label>
+        <label class="checkbox"><input name="remote" type="checkbox"> Remote</label>
+        <button type="submit">Add internship</button>
+        <p id="form-message" role="alert"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
